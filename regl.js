@@ -1,5 +1,7 @@
 var check = require('./lib/util/check')
 var extend = require('./lib/util/extend')
+var SHA256 = require('./lib/util/sha256')
+var isSha256Key = require('./lib/util/is-sha256-key')
 var dynamic = require('./lib/dynamic')
 var raf = require('./lib/util/raf')
 var clock = require('./lib/util/clock')
@@ -555,8 +557,13 @@ module.exports = function wrapREGL (args) {
     }
   }
 
+  // The codegen tool reads the keys as sha256 digests, so hash the keys that are source text
   function getCachedCode() {
-    return cachedCode
+    var out = {}
+    Object.keys(cachedCode).forEach(function (key) {
+      out[isSha256Key(key) ? key : SHA256(key)] = cachedCode[key]
+    })
+    return out
   }
 
   function preloadCachedCode(moreCache) {
